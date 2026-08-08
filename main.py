@@ -100,3 +100,56 @@ def get_default_quizzes() -> list[Quiz]:
         ),
     ]
 
+
+class QuizGame:
+    """퀴즈 게임의 전체 흐름과 데이터를 관리하는 클래스."""
+
+    def __init__(self, data_file: str = "state.json") -> None:
+        """퀴즈 게임 객체를 초기화한다."""
+        self.data_file = data_file
+        self.quizzes: list[Quiz] = get_default_quizzes()
+        self.best_score: int = 0
+
+    def display_menu(self) -> None:
+        """메인 메뉴 화면을 출력한다."""
+        print("=" * 40)
+        print("     🎯 나만의 퀴즈 게임 🎯")
+        print("=" * 40)
+        print(" 1. 퀴즈 풀기")
+        print(" 2. 퀴즈 추가")
+        print(" 3. 퀴즈 목록")
+        print(" 4. 점수 확인")
+        print(" 5. 종료")
+        print("=" * 40)
+
+    def run(self) -> None:
+        """게임의 메인 루프를 실행한다."""
+        while True:
+            self.display_menu()
+            choice = input(" 선택: ").strip()
+
+            if choice == "1":
+                print("\n[안내] 퀴즈 풀기 기능이 곧 구현될 예정입니다.")
+            elif choice == "2":
+                print("\n[안내] 퀴즈 추가 기능이 곧 구현될 예정입니다.")
+            elif choice == "3":
+                print("\n[안내] 퀴즈 목록 기능이 곧 구현될 예정입니다.")
+            elif choice == "4":
+                print("\n[안내] 점수 확인 기능이 곧 구현될 예정입니다.")
+            elif choice == "5":
+                print("\n👋 퀴즈 게임을 종료합니다. 이용해주셔서 감사합니다!")
+                break
+            else:
+                print("\n⚠️ 잘못된 입력입니다. 1-5 사이의 숫자를 입력하세요.\n")
+
+
+def main() -> None:
+    """프로그램 진입점."""
+    game = QuizGame()
+    game.run()
+
+
+if __name__ == "__main__":
+    main()
+
+
