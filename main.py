@@ -105,10 +105,45 @@ class QuizGame:
     """퀴즈 게임의 전체 흐름과 데이터를 관리하는 클래스."""
 
     def __init__(self, data_file: str = "state.json") -> None:
-        """퀴즈 게임 객체를 초기화한다."""
+        """퀴즈 게임 객체를 초기화하고 기존 데이터를 불러온다."""
         self.data_file = data_file
-        self.quizzes: list[Quiz] = get_default_quizzes()
+        self.quizzes: list[Quiz] = []
         self.best_score: int = 0
+        self.load_data()
+
+    def save_data(self) -> None:
+        """현재 퀴즈 목록과 최고 점수를 state.json 파일에 UTF-8로 저장한다."""
+        data = {
+            "quizzes": [quiz.to_dict() for quiz in self.quizzes],
+            "best_score": self.best_score,
+        }
+        try:
+            with open(self.data_file, "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False, indent=4)
+        except OSError as e:
+            print(f"\n⚠️ 데이터 저장 중 파일 오류가 발생했습니다: {e}")
+
+    def load_data(self) -> None:
+        """state.json 파일에서 데이터를 불러오거나, 없거나 손상된 경우 기본값으로 복구한다."""
+        if not os.path.exists(self.data_file):
+            self.quizzes = get_default_quizzes()
+            self.best_score = 0
+            self.save_data()
+            return
+
+        try:
+            with open(self.data_file, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            self.quizzes = [Quiz.from_dict(item) for item in data.get("quizzes", [])]
+            self.best_score = int(data.get("best_score", 0))
+            if not self.quizzes:
+                self.quizzes = get_default_quizzes()
+        except (json.JSONDecodeError, KeyError, TypeError, ValueError, OSError) as e:
+            print(f"\n⚠️ 데이터 파일({self.data_file})이 손상되어 기본 데이터로 복구합니다. ({e})")
+            self.quizzes = get_default_quizzes()
+            self.best_score = 0
+            self.save_data()
+
 
     def display_menu(self) -> None:
         """메인 메뉴 화면을 출력한다."""
@@ -181,6 +216,59 @@ class QuizGame:
             print(" 🎉 새로운 최고 점수입니다!")
         print("=" * 40 + "\n")
 
+    def add_quiz(self) -> None:
+        """사용자로부터 새 퀴즈의 문제, 4개 선택지, 정답 번호를 입력받아 추가한다."""
+        print("\n📌 새로운 퀴즈를 추가합니다.")
+        print("-" * 40)
+
+        # 문제 입력
+        while True:
+            question = input("문제를 입력하세요: ").strip()
+            if question:
+                break
+            print("⚠️ 문제 지문은 비워둘 수 없습니다.")
+
+        # 4개의 선택지 입력
+        choices: list[str] = []
+        for i in range(1, 5):
+            while True:
+                choice_text = input(f"선택지 {i}: ").strip()
+                if choice_text:
+                    choices.append(choice_text)
+                    break
+                print(f"⚠️ 선택지 {i}의 내용은 비워둘 수 없습니다.")
+
+        # 정답 번호 입력
+        answer = self.get_valid_integer("정답 번호 (1-4): ", 1, 4)
+
+        # 퀴즈 등록 및 저장
+        new_quiz = Quiz(question=question, choices=choices, answer=answer)
+        self.quizzes.append(new_quiz)
+        self.save_data()
+
+        print("\n✅ 퀴즈가 추가되었습니다!\n")
+
+    def list_quizzes(self) -> None:
+        """등록된 퀴즈 목록을 번호와 함께 출력한다."""
+        if not self.quizzes:
+            print("\n⚠️ 등록된 퀴즈가 없습니다.\n")
+            return
+
+        print(f"\n📋 등록된 퀴즈 목록 (총 {len(self.quizzes)}개)")
+        print("-" * 40)
+        for idx, quiz in enumerate(self.quizzes, start=1):
+            print(f" [{idx}] {quiz.question}")
+        print("-" * 40 + "\n")
+
+    def show_score(self) -> None:
+        """현재까지의 최고 점수를 출력한다."""
+        print("\n" + "=" * 40)
+        if self.best_score == 0:
+            print(" 🏆 최고 점수: 아직 등록된 최고 점수가 없습니다. (0점)")
+        else:
+            print(f" 🏆 최고 점수: {self.best_score}점")
+        print("=" * 40 + "\n")
+
     def run(self) -> None:
         """게임의 메인 루프를 실행한다."""
         while True:
@@ -190,16 +278,18 @@ class QuizGame:
             if choice == "1":
                 self.play_quizzes()
             elif choice == "2":
-                print("\n[안내] 퀴즈 추가 기능이 곧 구현될 예정입니다.")
+                self.add_quiz()
             elif choice == "3":
-                print("\n[안내] 퀴즈 목록 기능이 곧 구현될 예정입니다.")
+                self.list_quizzes()
             elif choice == "4":
-                print("\n[안내] 점수 확인 기능이 곧 구현될 예정입니다.")
+                self.show_score()
             elif choice == "5":
                 print("\n👋 퀴즈 게임을 종료합니다. 이용해주셔서 감사합니다!")
                 break
             else:
                 print("\n⚠️ 잘못된 입력입니다. 1-5 사이의 숫자를 입력하세요.\n")
+
+
 
 
 
