@@ -122,6 +122,65 @@ class QuizGame:
         print(" 5. 종료")
         print("=" * 40)
 
+    def get_valid_integer(self, prompt: str, min_val: int, max_val: int) -> int:
+        """지정된 범위 내의 유효한 정수를 입력받는다.
+
+        Args:
+            prompt (str): 사용자에게 보여줄 입력 안내 문구
+            min_val (int): 허용 최소 정수
+            max_val (int): 허용 최대 정수
+
+        Returns:
+            int: 검증된 유효한 정수
+        """
+        while True:
+            raw_input = input(prompt).strip()
+            if not raw_input:
+                print(f"⚠️ 빈 입력입니다. {min_val}-{max_val} 사이의 숫자를 입력하세요.")
+                continue
+
+            try:
+                val = int(raw_input)
+            except ValueError:
+                print(f"⚠️ 잘못된 입력입니다. {min_val}-{max_val} 사이의 숫자를 입력하세요.")
+                continue
+
+            if min_val <= val <= max_val:
+                return val
+            print(f"⚠️ 범위를 벗어났습니다. {min_val}-{max_val} 사이의 숫자를 입력하세요.")
+
+    def play_quizzes(self) -> None:
+        """퀴즈를 순차적으로 출제하고 채점 및 최고 점수를 갱신한다."""
+        if not self.quizzes:
+            print("\n⚠️ 등록된 퀴즈가 없습니다. 먼저 퀴즈를 추가해주세요!\n")
+            return
+
+        total_questions = len(self.quizzes)
+        correct_count = 0
+
+        print(f"\n📝 퀴즈를 시작합니다! (총 {total_questions}문제)")
+        print("-" * 40)
+
+        for idx, quiz in enumerate(self.quizzes, start=1):
+            quiz.display(idx)
+            user_choice = self.get_valid_integer(" 정답 입력: ", 1, 4)
+
+            if quiz.is_correct(user_choice):
+                print(" ✅ 정답입니다!")
+                correct_count += 1
+            else:
+                print(f" ❌ 오답입니다! (정답: {quiz.answer}번 {quiz.choices[quiz.answer - 1]})")
+            print("-" * 40)
+
+        score = int((correct_count / total_questions) * 100)
+        print("\n" + "=" * 40)
+        print(f" 🏆 결과: {total_questions}문제 중 {correct_count}문제 정답! ({score}점)")
+
+        if score > self.best_score:
+            self.best_score = score
+            print(" 🎉 새로운 최고 점수입니다!")
+        print("=" * 40 + "\n")
+
     def run(self) -> None:
         """게임의 메인 루프를 실행한다."""
         while True:
@@ -129,7 +188,7 @@ class QuizGame:
             choice = input(" 선택: ").strip()
 
             if choice == "1":
-                print("\n[안내] 퀴즈 풀기 기능이 곧 구현될 예정입니다.")
+                self.play_quizzes()
             elif choice == "2":
                 print("\n[안내] 퀴즈 추가 기능이 곧 구현될 예정입니다.")
             elif choice == "3":
@@ -141,6 +200,7 @@ class QuizGame:
                 break
             else:
                 print("\n⚠️ 잘못된 입력입니다. 1-5 사이의 숫자를 입력하세요.\n")
+
 
 
 def main() -> None:
