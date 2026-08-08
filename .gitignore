@@ -1,0 +1,16 @@
+# Python 캐시 및 가상환경
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+
+# OS 및 IDE 설정
+.DS_Store
+.idea/
+.vscode/
+*.swp
