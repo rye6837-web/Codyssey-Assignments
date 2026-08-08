@@ -68,3 +68,35 @@ class Quiz:
             choices=data["choices"],
             answer=data["answer"],
         )
+
+
+def get_default_quizzes() -> list[Quiz]:
+    """초기 실행 시 사용할 기본 퀴즈 5종 데이터셋을 반환한다."""
+    return [
+        Quiz(
+            question="Python에서 가변(mutable) 데이터 타입은 무엇인가요?",
+            choices=["int", "str", "tuple", "list"],
+            answer=4,
+        ),
+        Quiz(
+            question="Git에서 원격 저장소의 변경사항을 로컬로 가져와 병합하는 명령어는?",
+            choices=["git push", "git pull", "git fetch", "git status"],
+            answer=2,
+        ),
+        Quiz(
+            question="JSON 형식에서 표준 데이터 타입으로 올바르지 않은 것은?",
+            choices=["string", "number", "function", "boolean"],
+            answer=3,
+        ),
+        Quiz(
+            question="Python에서 클래스 인스턴스 생성 시 호출되는 생성자 메서드는?",
+            choices=["__init__", "__str__", "__del__", "__main__"],
+            answer=1,
+        ),
+        Quiz(
+            question="Python에서 예외 처리를 위해 사용하는 키워드 쌍은?",
+            choices=["try - catch", "try - except", "do - while", "if - else"],
+            answer=2,
+        ),
+    ]
+
