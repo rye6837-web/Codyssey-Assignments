@@ -271,26 +271,30 @@ class QuizGame:
 
     def run(self) -> None:
         """게임의 메인 루프를 실행한다."""
-        while True:
-            self.display_menu()
-            choice = input(" 선택: ").strip()
+        try:
+            while True:
+                self.display_menu()
+                choice = input(" 선택: ").strip()
 
-            if choice == "1":
-                self.play_quizzes()
-            elif choice == "2":
-                self.add_quiz()
-            elif choice == "3":
-                self.list_quizzes()
-            elif choice == "4":
-                self.show_score()
-            elif choice == "5":
-                print("\n👋 퀴즈 게임을 종료합니다. 이용해주셔서 감사합니다!")
-                break
-            else:
-                print("\n⚠️ 잘못된 입력입니다. 1-5 사이의 숫자를 입력하세요.\n")
-
-
-
+                if choice == "1":
+                    self.play_quizzes()
+                elif choice == "2":
+                    self.add_quiz()
+                elif choice == "3":
+                    self.list_quizzes()
+                elif choice == "4":
+                    self.show_score()
+                elif choice == "5":
+                    print("\n👋 퀴즈 게임을 종료합니다. 이용해주셔서 감사합니다!")
+                    self.save_data()
+                    break
+                else:
+                    print("\n⚠️ 잘못된 입력입니다. 1-5 사이의 숫자를 입력하세요.\n")
+        except (KeyboardInterrupt, EOFError):
+            print("\n\n⚠️ 프로그램이 강제 중단 신호를 감지했습니다.")
+            print("💾 현재 데이터를 안전하게 저장하고 프로그램을 종료합니다.")
+            self.save_data()
+            print("👋 이용해주셔서 감사합니다!\n")
 
 
 def main() -> None:
@@ -301,5 +305,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
-
