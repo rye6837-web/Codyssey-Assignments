@@ -1,10 +1,11 @@
 """
 Mini NPU Simulator 단위 테스트 스위트
-라벨 정규화, MAC 연산 정확성, 엡실론 기반 동점 판정, 패턴 생성기 등을 검증합니다.
+라벨 정규화, MAC 연산 정확성, 엡실론 기반 동점 판정, 패턴 생성기 및 스키마 검증을 테스트합니다.
 """
 
 import unittest
 from main import (
+    LABEL_MAPPINGS,
     normalize_label,
     calculate_mac,
     calculate_mac_1d,
@@ -13,11 +14,12 @@ from main import (
     compare_scores_ab,
     generate_cross_pattern,
     generate_x_pattern,
+    validate_matrix_schema,
 )
 
 
 class TestLabelNormalization(unittest.TestCase):
-    """라벨 정규화(normalize_label) 함수 테스트"""
+    """라벨 정규화(normalize_label) 및 LABEL_MAPPINGS 상수 테스트"""
 
     def test_cross_mappings(self):
         """Cross 계열 라벨의 표준화 검증"""
@@ -28,6 +30,14 @@ class TestLabelNormalization(unittest.TestCase):
         """X 계열 라벨의 표준화 검증"""
         for raw in ["x", "X", "엑스", " x ", " X "]:
             self.assertEqual(normalize_label(raw), "X", f"Failed for: {raw}")
+
+    def test_label_mappings_constant_structure(self):
+        """LABEL_MAPPINGS 전역 상수 딕셔너리 무결성 검증"""
+        self.assertIsInstance(LABEL_MAPPINGS, dict)
+        self.assertIn("십자가", LABEL_MAPPINGS)
+        self.assertIn("엑스", LABEL_MAPPINGS)
+        self.assertEqual(LABEL_MAPPINGS["cross"], "Cross")
+        self.assertEqual(LABEL_MAPPINGS["x"], "X")
 
     def test_unknown_labels(self):
         """정의되지 않은 라벨은 원형(공백제거) 유지 검증"""
@@ -54,7 +64,7 @@ class TestMACOperations(unittest.TestCase):
         self.assertAlmostEqual(score, 5.0)
 
     def test_calculate_mac_similarity_property(self):
-        """MAC 점수 상승이 패턴과 필터 간 유사성 증가를 반영하는지 검증"""
+        """MAC 점수 상승 ⇒ 공간적 유사도(유사성) 증가 원리 검증"""
         base_filter = [
             [1.0, 0.0, 0.0],
             [0.0, 1.0, 0.0],
@@ -123,6 +133,30 @@ class TestEpsilonDecision(unittest.TestCase):
         self.assertEqual(compare_scores_ab(10.0, 5.0), "A")
         self.assertEqual(compare_scores_ab(3.0, 7.0), "B")
         self.assertIn("판정 불가", compare_scores_ab(5.0000000001, 5.0000000002))
+
+
+class TestSchemaValidation(unittest.TestCase):
+    """행렬 스키마 및 데이터 유효성 검사 테스트"""
+
+    def test_validate_matrix_schema_valid(self):
+        """정상 3x3 행렬 검증"""
+        mat = [[1.0, 0.0, 1.0], [0.0, 1.0, 0.0], [1.0, 0.0, 1.0]]
+        is_valid, _ = validate_matrix_schema(mat, 3, "test_mat")
+        self.assertTrue(is_valid)
+
+    def test_validate_matrix_schema_invalid_size(self):
+        """크기 불일치 행렬 검증"""
+        mat = [[1.0, 0.0], [0.0, 1.0]]
+        is_valid, msg = validate_matrix_schema(mat, 3, "test_mat")
+        self.assertFalse(is_valid)
+        self.assertIn("크기 오류", msg)
+
+    def test_validate_matrix_schema_invalid_type(self):
+        """타입 불일치(문자열 포함) 행렬 검증"""
+        mat = [[1.0, "abc", 1.0], [0.0, 1.0, 0.0], [1.0, 0.0, 1.0]]
+        is_valid, msg = validate_matrix_schema(mat, 3, "test_mat")
+        self.assertFalse(is_valid)
+        self.assertIn("타입 오류", msg)
 
 
 class TestPatternGenerators(unittest.TestCase):
