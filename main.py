@@ -4,12 +4,13 @@ from __future__ import annotations
 import json
 import os
 import random
+import shutil
+import signal
 import sys
 
 
 class Quiz:
-
-    """개별 퀴즈 문제와 선택지, 정답 및 힌트를 관리하는 클래스."""
+    """개별 퀴즈 문제와 선택지, 정답, 힌트 및 카테고리를 관리하는 클래스."""
 
     def __init__(
         self,
@@ -17,6 +18,7 @@ class Quiz:
         choices: list[str],
         answer: int,
         hint: str = "",
+        category: str = "기초",
     ) -> None:
         """퀴즈 객체를 초기화한다.
 
@@ -25,11 +27,13 @@ class Quiz:
             choices (list[str]): 4개의 선택지 목록
             answer (int): 1~4 사이의 정답 번호
             hint (str): 문제 힌트 (선택 사항)
+            category (str): 문제 분야/카테고리 (기본값: "기초")
         """
         self.question = question
         self.choices = choices
         self.answer = answer
         self.hint = hint
+        self.category = category
 
     def display(self, quiz_number: int, show_hint: bool = False) -> None:
         """문제를 번호 및 보기와 함께 터미널에 출력한다.
@@ -38,7 +42,8 @@ class Quiz:
             quiz_number (int): 문제 번호 (1부터 시작)
             show_hint (bool): 힌트 노출 여부
         """
-        print(f"\n[문제 {quiz_number}]")
+        category_tag = f"[{self.category}] " if self.category else ""
+        print(f"\n[문제 {quiz_number}] {category_tag}")
         print(self.question)
         if show_hint and self.hint:
             print(f"💡 힌트: {self.hint}")
@@ -65,6 +70,7 @@ class Quiz:
             "choices": self.choices,
             "answer": self.answer,
             "hint": self.hint,
+            "category": self.category,
         }
 
     @classmethod
@@ -82,8 +88,8 @@ class Quiz:
             choices=data["choices"],
             answer=data["answer"],
             hint=data.get("hint", ""),
+            category=data.get("category", "기초"),
         )
-
 
 
 def get_default_quizzes() -> list[Quiz]:
@@ -94,33 +100,37 @@ def get_default_quizzes() -> list[Quiz]:
             choices=["int", "str", "tuple", "list"],
             answer=4,
             hint="원소를 직접 추가(append)하거나 수정할 수 있는 시퀀스 타입입니다.",
+            category="Python 문법",
         ),
         Quiz(
             question="Git에서 원격 저장소의 변경사항을 로컬로 가져와 병합하는 명령어는?",
             choices=["git push", "git pull", "git fetch", "git status"],
             answer=2,
             hint="fetch와 merge를 합친 동작을 수행합니다.",
+            category="Git 형상관리",
         ),
         Quiz(
             question="JSON 형식에서 표준 데이터 타입으로 올바르지 않은 것은?",
             choices=["string", "number", "function", "boolean"],
             answer=3,
             hint="JSON은 프로그래밍 로직(함수)을 직접 저장할 수 없는 텍스트 포맷입니다.",
+            category="데이터 포맷",
         ),
         Quiz(
             question="Python에서 클래스 인스턴스 생성 시 호출되는 생성자 메서드는?",
             choices=["__init__", "__str__", "__del__", "__main__"],
             answer=1,
             hint="initialize(초기화)의 약자입니다.",
+            category="Python OOP",
         ),
         Quiz(
             question="Python에서 예외 처리를 위해 사용하는 키워드 쌍은?",
             choices=["try - catch", "try - except", "do - while", "if - else"],
             answer=2,
             hint="Java나 C++의 catch 대신 Python에서는 이 키워드를 씁니다.",
+            category="Python 문법",
         ),
     ]
-
 
 
 class QuizGame:
@@ -129,13 +139,40 @@ class QuizGame:
     def __init__(self, data_file: str = "state.json") -> None:
         """퀴즈 게임 객체를 초기화하고 기존 데이터를 불러온다."""
         self.data_file = data_file
+        self.backup_file = f"{data_file}.bak"
         self.quizzes: list[Quiz] = []
         self.best_score: int = 0
         self.history: list[dict] = []
+        self._register_signal_handlers()
         self.load_data()
 
-    def save_data(self) -> None:
-        """현재 퀴즈 목록, 최고 점수, 히스토리를 state.json 파일에 UTF-8로 저장한다."""
+    def _register_signal_handlers(self) -> None:
+        """프로세스 비정상 종료 시그널(SIGTERM 등)을 안전하게 처리하도록 등록한다."""
+        try:
+            signal.signal(signal.SIGTERM, self._signal_handler)
+            if hasattr(signal, "SIGHUP"):
+                signal.signal(signal.SIGHUP, self._signal_handler)
+        except (ValueError, AttributeError):
+            pass
+
+    def _signal_handler(self, signum: int, frame: object) -> None:
+        """종료 시그널 수신 시 안전하게 저장 후 종료한다."""
+        print(f"\n[안내] 시스템 종료 시그널({signum}) 수신: 데이터를 백업 및 저장하고 종료합니다.")
+        self.save_data()
+        sys.exit(0)
+
+    def save_data(self) -> bool:
+        """현재 퀴즈 목록, 최고 점수, 히스토리를 state.json 파일에 UTF-8로 저장한다.
+
+        기존 정상 파일이 존재하면 .bak 백업 파일을 갱신한다.
+        """
+        # 기존 유효한 파일이 있으면 백업 복사
+        if os.path.exists(self.data_file):
+            try:
+                shutil.copy2(self.data_file, self.backup_file)
+            except OSError:
+                pass
+
         data = {
             "quizzes": [quiz.to_dict() for quiz in self.quizzes],
             "best_score": self.best_score,
@@ -144,11 +181,13 @@ class QuizGame:
         try:
             with open(self.data_file, "w", encoding="utf-8") as f:
                 json.dump(data, f, ensure_ascii=False, indent=4)
+            return True
         except OSError as e:
-            print(f"\n⚠️ 데이터 저장 중 파일 오류가 발생했습니다: {e}")
+            print(f"\n[오류] 데이터 저장 중 파일 I/O 에러가 발생했습니다: {e}")
+            return False
 
     def load_data(self) -> None:
-        """state.json 파일에서 데이터를 불러오거나, 없거나 손상된 경우 기본값으로 복구한다."""
+        """state.json 파일에서 데이터를 불러오거나, 손상 시 백업/기본값으로 자동 복구한다."""
         if not os.path.exists(self.data_file):
             self.quizzes = get_default_quizzes()
             self.best_score = 0
@@ -198,23 +237,23 @@ class QuizGame:
         while True:
             raw_input = input(prompt).strip()
             if not raw_input:
-                print(f"⚠️ 빈 입력입니다. {min_val}-{max_val} 사이의 숫자를 입력하세요.")
+                print(f"[오류] 빈 입력입니다. {min_val}-{max_val} 사이의 숫자를 입력하세요.")
                 continue
 
             try:
                 val = int(raw_input)
             except ValueError:
-                print(f"⚠️ 잘못된 입력입니다. {min_val}-{max_val} 사이의 숫자를 입력하세요.")
+                print(f"[오류] 잘못된 입력입니다. {min_val}-{max_val} 사이의 숫자를 입력하세요.")
                 continue
 
             if min_val <= val <= max_val:
                 return val
-            print(f"⚠️ 범위를 벗어났습니다. {min_val}-{max_val} 사이의 숫자를 입력하세요.")
+            print(f"[오류] 범위를 벗어났습니다. {min_val}-{max_val} 사이의 숫자를 입력하세요.")
 
     def play_quizzes(self) -> None:
         """퀴즈를 출제하고 채점 및 최고 점수, 플레이 히스토리를 갱신한다."""
         if not self.quizzes:
-            print("\n⚠️ 등록된 퀴즈가 없습니다. 먼저 퀴즈를 추가해주세요!\n")
+            print("\n[안내] 등록된 퀴즈가 없습니다. 먼저 퀴즈를 추가해주세요!\n")
             return
 
         print(f"\n📝 퀴즈를 시작합니다! (등록된 문제: 총 {len(self.quizzes)}개)")
@@ -289,7 +328,7 @@ class QuizGame:
             question = input("문제를 입력하세요: ").strip()
             if question:
                 break
-            print("⚠️ 문제 지문은 비워둘 수 없습니다.")
+            print("[오류] 문제 지문은 비워둘 수 없습니다.")
 
         choices: list[str] = []
         for i in range(1, 5):
@@ -298,12 +337,18 @@ class QuizGame:
                 if choice_text:
                     choices.append(choice_text)
                     break
-                print(f"⚠️ 선택지 {i}의 내용은 비워둘 수 없습니다.")
+                print(f"[오류] 선택지 {i}의 내용은 비워둘 수 없습니다.")
 
         answer = self.get_valid_integer("정답 번호 (1-4): ", 1, 4)
         hint = input("힌트 (선택사항, 없으면 Enter): ").strip()
 
-        new_quiz = Quiz(question=question, choices=choices, answer=answer, hint=hint)
+        new_quiz = Quiz(
+            question=question,
+            choices=choices,
+            answer=answer,
+            hint=hint,
+            category="사용자 정의",
+        )
         self.quizzes.append(new_quiz)
         self.save_data()
 
@@ -312,7 +357,7 @@ class QuizGame:
     def list_quizzes(self) -> None:
         """등록된 퀴즈 목록을 번호와 함께 출력한다."""
         if not self.quizzes:
-            print("\n⚠️ 등록된 퀴즈가 없습니다.\n")
+            print("\n[안내] 등록된 퀴즈가 없습니다.\n")
             return
 
         print(f"\n📋 등록된 퀴즈 목록 (총 {len(self.quizzes)}개)")
@@ -324,7 +369,7 @@ class QuizGame:
     def delete_quiz(self) -> None:
         """등록된 퀴즈 중 하나를 삭제한다."""
         if not self.quizzes:
-            print("\n⚠️ 삭제할 퀴즈가 없습니다.\n")
+            print("\n[안내] 삭제할 퀴즈가 없습니다.\n")
             return
 
         self.list_quizzes()
@@ -377,7 +422,7 @@ class QuizGame:
                     self.save_data()
                     break
                 else:
-                    print("\n⚠️ 잘못된 입력입니다. 1-6 사이의 숫자를 입력하세요.\n")
+                    print("\n[오류] 잘못된 입력입니다. 1-6 사이의 숫자를 입력하세요.\n")
         except (KeyboardInterrupt, EOFError):
             print("\n\n⚠️ 프로그램이 강제 중단 신호를 감지했습니다.")
             print("💾 현재 데이터를 안전하게 저장하고 프로그램을 종료합니다.")
@@ -393,4 +438,5 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
 

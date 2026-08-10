@@ -17,3 +17,6 @@ ENV/
 
 # 기타
 instruction.md
+*.bak
+.playwright-mcp/
+test_state.json
