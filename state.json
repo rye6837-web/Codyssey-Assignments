@@ -59,6 +59,18 @@
             "answer": 2,
             "hint": "Java나 C++의 catch 대신 Python에서는 이 키워드를 씁니다.",
             "category": "Python 문법"
+        },
+        {
+            "question": "문제를 추가합니다.",
+            "choices": [
+                "1",
+                "2",
+                "3",
+                "4"
+            ],
+            "answer": 3,
+            "hint": "10",
+            "category": "사용자 정의"
         }
     ],
     "best_score": 0,
