@@ -1,12 +1,8 @@
 """나만의 퀴즈 게임 프로그램."""
 
-from __future__ import annotations
 import json
 import os
 import random
-import shutil
-import signal
-import sys
 
 
 class Quiz:
@@ -74,7 +70,7 @@ class Quiz:
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> Quiz:
+    def from_dict(cls, data: dict) -> "Quiz":
         """딕셔너리 데이터로부터 Quiz 객체를 생성한다.
 
         Args:
@@ -143,33 +139,20 @@ class QuizGame:
         self.quizzes: list[Quiz] = []
         self.best_score: int = 0
         self.history: list[dict] = []
-        self._register_signal_handlers()
         self.load_data()
-
-    def _register_signal_handlers(self) -> None:
-        """프로세스 비정상 종료 시그널(SIGTERM 등)을 안전하게 처리하도록 등록한다."""
-        try:
-            signal.signal(signal.SIGTERM, self._signal_handler)
-            if hasattr(signal, "SIGHUP"):
-                signal.signal(signal.SIGHUP, self._signal_handler)
-        except (ValueError, AttributeError):
-            pass
-
-    def _signal_handler(self, signum: int, frame: object) -> None:
-        """종료 시그널 수신 시 안전하게 저장 후 종료한다."""
-        print(f"\n[안내] 시스템 종료 시그널({signum}) 수신: 데이터를 백업 및 저장하고 종료합니다.")
-        self.save_data()
-        sys.exit(0)
 
     def save_data(self) -> bool:
         """현재 퀴즈 목록, 최고 점수, 히스토리를 state.json 파일에 UTF-8로 저장한다.
 
         기존 정상 파일이 존재하면 .bak 백업 파일을 갱신한다.
         """
-        # 기존 유효한 파일이 있으면 백업 복사
+        # 기존 유효한 파일이 있으면 기본 파일 읽기/쓰기로 백업 복사
         if os.path.exists(self.data_file):
             try:
-                shutil.copy2(self.data_file, self.backup_file)
+                with open(self.data_file, "r", encoding="utf-8") as f_in:
+                    content = f_in.read()
+                with open(self.backup_file, "w", encoding="utf-8") as f_out:
+                    f_out.write(content)
             except OSError:
                 pass
 
