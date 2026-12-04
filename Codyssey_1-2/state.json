@@ -1,0 +1,78 @@
+{
+    "quizzes": [
+        {
+            "question": "Python에서 가변(mutable) 데이터 타입은 무엇인가요?",
+            "choices": [
+                "int",
+                "str",
+                "tuple",
+                "list"
+            ],
+            "answer": 4,
+            "hint": "원소를 직접 추가(append)하거나 수정할 수 있는 시퀀스 타입입니다.",
+            "category": "Python 문법"
+        },
+        {
+            "question": "Git에서 원격 저장소의 변경사항을 로컬로 가져와 병합하는 명령어는?",
+            "choices": [
+                "git push",
+                "git pull",
+                "git fetch",
+                "git status"
+            ],
+            "answer": 2,
+            "hint": "fetch와 merge를 합친 동작을 수행합니다.",
+            "category": "Git 형상관리"
+        },
+        {
+            "question": "JSON 형식에서 표준 데이터 타입으로 올바르지 않은 것은?",
+            "choices": [
+                "string",
+                "number",
+                "function",
+                "boolean"
+            ],
+            "answer": 3,
+            "hint": "JSON은 프로그래밍 로직(함수)을 직접 저장할 수 없는 텍스트 포맷입니다.",
+            "category": "데이터 포맷"
+        },
+        {
+            "question": "Python에서 클래스 인스턴스 생성 시 호출되는 생성자 메서드는?",
+            "choices": [
+                "__init__",
+                "__str__",
+                "__del__",
+                "__main__"
+            ],
+            "answer": 1,
+            "hint": "initialize(초기화)의 약자입니다.",
+            "category": "Python OOP"
+        },
+        {
+            "question": "Python에서 예외 처리를 위해 사용하는 키워드 쌍은?",
+            "choices": [
+                "try - catch",
+                "try - except",
+                "do - while",
+                "if - else"
+            ],
+            "answer": 2,
+            "hint": "Java나 C++의 catch 대신 Python에서는 이 키워드를 씁니다.",
+            "category": "Python 문법"
+        },
+        {
+            "question": "문제를 추가합니다.",
+            "choices": [
+                "1",
+                "2",
+                "3",
+                "4"
+            ],
+            "answer": 3,
+            "hint": "10",
+            "category": "사용자 정의"
+        }
+    ],
+    "best_score": 0,
+    "history": []
+}
