@@ -27,5 +27,3 @@ def collect_changes():
         print("[INFO] 변경 사항이 없습니다. 종료합니다.")
         sys.exit(0)
     return get_git_status(), diff
-
-print(get_git_status())
