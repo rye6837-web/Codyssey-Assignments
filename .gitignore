@@ -4,3 +4,9 @@ __pycache__/
 .venv/
 venv/
 .env
+
+# B7-1 embedded git repo
+01_AI 도구 학습/Codyssey_B7-1/codyssey-b7-1/
+
+# study 폴더 (각 과제별 .gitignore에 없는 경우 대비)
+**/study/
