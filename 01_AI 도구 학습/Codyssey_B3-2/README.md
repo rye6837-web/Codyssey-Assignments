@@ -99,16 +99,15 @@ Git 변경 사항이 있는 프로젝트 루트에서 실행합니다.
 
 ```text
 [INFO] 현재 브랜치: main
-[INFO] Git status 수집 완료: 6개 파일 변경 감지
-[INFO] Git diff 수집 완료: 377줄
+[INFO] Git status 수집 완료: 2개 파일 변경 감지
+[INFO] Git diff 수집 완료: 19줄
 [INFO] Gemini API 요청 중... (호출 1회 | model=gemini-3.5-flash-lite, temperature=0.7, max_output_tokens=500)
 [DONE] 커밋 메시지 생성 완료
 --- Commit Message ---
-feat: AI 기반 Git 커밋 및 PR 초안 자동 생성 CLI 도구 구현
+chore: 메인 스크립트 주석 추가 및 gitignore 설정 수정
 
-- main.py, ai_client.py: 커밋 메시지 및 PR 초안 생성을 위한 CLI 명령어 인터페이스 및 AI 호출 로직 구현
-- git_collector.py, formatter.py: Git 상태/변경사항 수집 및 민감정보 마스킹, Safe-Mode 파서 기능 추가
-- prompts.py: AI 모델 전달용 커밋 및 PR 프롬프트 템플릿 정의
+- `main.py`: 테스트용 주석 추가
+- `.gitignore`: .vscode 디렉토리 제외 설정 추가
 ----------------------
 ```
 
@@ -117,31 +116,24 @@ feat: AI 기반 Git 커밋 및 PR 초안 자동 생성 CLI 도구 구현
 
 ```text
 [INFO] 현재 브랜치: main
-[INFO] Git status 수집 완료: 6개 파일 변경 감지
-[INFO] Git diff 수집 완료: 377줄
+[INFO] Git status 수집 완료: 2개 파일 변경 감지
+[INFO] Git diff 수집 완료: 19줄
 [INFO] Gemini API 요청 중... (호출 1회 | model=gemini-3.5-flash-lite, temperature=0.7, max_output_tokens=1000)
 [DONE] PR 초안 생성 완료
 --- PR Title ---
-feat: AI 기반 커밋 메시지 및 PR 초안 자동 생성 CLI 도구 구현
+docs: 주석 추가 및 .gitignore 파일 설정 업데이트
 --- PR Body ---
 ## Why
-- Git 변경 사항을 수동으로 분석하여 커밋 메시지와 Pull Request 본문을 작성하는 반복 작업을 자동화하기 위함입니다.
-- API 키 및 민감 정보 노출을 방지하기 위한 안전장치(Safe-Mode)와 출력 검증 로직이 필요했습니다.
+- 코드 내 테스트용 주석을 추가하여 동작을 확인하고자 합니다.
+- 개발 환경(VS Code)에서 생성되는 불필요한 설정 파일이 Git 추적에 포함되지 않도록 설정이 필요합니다.
 
 ## What
-- `ai_client.py`: Gemini API 호출 함수 및 기본 모델 설정 추가
-- `git_collector.py`: Git 상태, 브랜치 정보, Diff 수집 로직 구현
-- `formatter.py`: 민감 정보 마스킹, diff 크기 제한, 커밋/PR 형식 검증 기능 추가
-- `main.py`: CLI 인자 파싱 및 전체 파이프라인(`commit`/`pr`) 제어 메인 로직 구현
-- `prompts.py`: 커밋 메시지 및 PR 생성용 프롬프트 템플릿 추가
+- `main.py` 파일 하단에 테스트용 주석 추가
+- `Codyssey_B7-1/.gitignore` 파일에 `.vscode/` 패턴 추가
 
 ## How to Test
-- 환경 변수 설정 후 CLI 실행:
-  - `export GEMINI_API_KEY='YOUR_API_KEY'`
-- 커밋 메시지 생성 테스트:
-  - `python main.py commit`
-- PR 초안 생성 테스트 (Safe-Mode 적용):
-  - `python main.py pr --safe-mode`
+- `main.py` 파일을 열어 하단에 주석이 정상적으로 추가되었는지 확인합니다.
+- `Codyssey_B7-1/.gitignore` 파일에 `.vscode/`가 포함되어 있는지 확인합니다.
 ----------------
 ```
 
@@ -174,7 +166,7 @@ feat: AI 기반 커밋 메시지 및 PR 초안 자동 생성 CLI 도구 구현
    - 최대 파일 수: 기본 **10개** (`--max-files`로 조정 가능)
    - 최대 diff 줄 수: 기본 **200줄** (`--max-lines`로 조정 가능)
 
-### Safe-Mode OFF vs ON 비교 (동일 변경사항 377줄 기준)
+### Safe-Mode OFF vs ON 비교 (대규모 변경 5개 파일 · 377줄 기준 실험 결과)
 
 | 항목 | Safe-Mode OFF (기본) | Safe-Mode ON (`--safe-mode --max-files 2 --max-lines 80`) |
 | --- | --- | --- |
