@@ -8,7 +8,7 @@ from formatter import (
     validate_commit_message,
     validate_pr_draft,
 )
-from ai_client import call_ai, DEFAULT_MODEL
+from ai_client import call_ai, validate_api_key, DEFAULT_MODEL
 
 
 def parse_args():
@@ -61,6 +61,9 @@ def parse_args():
 
 def main():
     args = parse_args()
+    if not validate_api_key():
+        sys.exit(1)
+
     status, diff, changed_files, branch = collect_changes()
 
     print(f"[INFO] 현재 브랜치: {branch}")
@@ -125,3 +128,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

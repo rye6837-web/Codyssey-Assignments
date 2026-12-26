@@ -8,6 +8,15 @@ load_dotenv()
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
 
 
+def validate_api_key():
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        print("[ERROR] GEMINI_API_KEY 환경변수가 설정되지 않았습니다.")
+        print("## 예) export GEMINI_API_KEY='YOUR_KEY'")
+        return None
+    return api_key
+
+
 def call_ai(
     prompt,
     model=DEFAULT_MODEL,
@@ -15,10 +24,8 @@ def call_ai(
     max_output_tokens=500,
     call_count=1,
 ):
-    api_key = os.environ.get("GEMINI_API_KEY")
+    api_key = validate_api_key()
     if not api_key:
-        print("[ERROR] GEMINI_API_KEY 환경변수가 설정되지 않았습니다.")
-        print("## 예) export GEMINI_API_KEY='YOUR_KEY'")
         return None
 
     print(
