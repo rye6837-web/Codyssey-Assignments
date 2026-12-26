@@ -3,3 +3,4 @@ codyssey-b7-1/
 __pycache__/
 *.pyc
 .DS_Store
+.vscode/
