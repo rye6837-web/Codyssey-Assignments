@@ -47,8 +47,9 @@ Codyssey_B3-2/
 python3 -m venv .venv
 source .venv/bin/activate
 
-# 2. 필수 패키지 설치
-pip install google-genai python-dotenv
+# 2. 필수 패키지 설치 (requirements.txt 또는 직접 설치)
+pip install -r requirements.txt
+# 또는: pip install google-genai python-dotenv
 ```
 
 ### 환경변수(API Key) 설정
@@ -216,4 +217,11 @@ docs: 주석 추가 및 .gitignore 파일 설정 업데이트
 ### 7-4. 보안 및 AI 초안 검토 원칙
 - **오류(환각) 및 편향(Bias) 가능성**: AI가 생성한 커밋 메시지와 PR 본문은 최종 정답이 아닌 **초안(Draft)**입니다. 모델은 `git diff`의 코드 표면만 보고 추론하므로 실제 기획 의도(Why)를 오해하거나, 실행하지 않은 테스트를 지어내는 **환각(오류)** 및 특정 표현·추정으로 치우치는 **편향(Bias)**이 발생할 수 있습니다.
 - **수동 검토 후 적용**: 본 도구는 `git push`나 GitHub PR 자동 생성을 수행하지 않으며, 개발자가 `git diff`와 대조해 사실·의도·보안을 직접 검토한 뒤 적용해야 합니다.
-- **민감정보 보호**: `.env` 파일은 `.gitignore`로 제외하고, 키·이메일 등이 섞일 가능성이 있으면 `--safe-mode`를 활성화해 전송 전 마스킹 및 전송량 제한을 적용하세요.
+- **민감정보 유출 가능 상황과 방지 방안**:
+  - **발생 상황**: 디버깅 중 코드에 API Key를 임시 하드코딩한 경우, `.gitignore` 누락으로 `.env`·인증서·DB 접속 설정이 추적된 경우, 테스트 더미 데이터에 실제 이메일·전화번호 등 개인정보가 포함된 경우 `git diff`를 통해 외부 AI 서버로 전송될 수 있습니다.
+  - **방지 방안**: ① `.gitignore`에 `.env`·민감 설정 파일 등록, ② `--safe-mode`로 API Key·토큰·비밀번호·이메일 정규식 마스킹(`mask_sensitive_info`) 및 전송량 제한(`--max-files`, `--max-lines`) 적용, ③ 팀 환경에서는 `pre-commit` 비밀 탐지 훅(gitleaks 등) 병행을 권장합니다.
+
+### 7-5. 팀 프로젝트 적용 시 개선 우선순위 및 근거
+1. **1순위 — 대용량 lock·빌드 산출물 자동 제외 필터**: `package-lock.json`, `poetry.lock`, `dist/` 등 자동 생성 파일이 diff 상단을 차지하면 핵심 비즈니스 코드 맥락이 잘리고 토큰 비용이 급증하므로 가장 먼저 제외 필터를 적용해야 합니다.
+2. **2순위 — 팀 컨벤션 템플릿(`.github/pull_request_template.md`) 연동**: 팀마다 다른 커밋 prefix·이슈 키(Jira 등)·PR 체크리스트 양식을 설정 파일로 읽어 프롬프트에 자동 반영하면 협업 도입 효과가 가장 큽니다.
+3. **3순위 — `--safe-mode` 기본 활성화(Opt-out 전환)**: 개인 학습 환경과 달리 팀 실무에서는 한 명의 실수로 민감정보가 외부 API로 전송될 수 있으므로, 기본값을 안전 모드 ON으로 두는 것이 운영상 안전합니다.

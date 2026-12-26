@@ -113,7 +113,7 @@ def main():
         if not result:
             sys.exit(1)
 
-        lines = [line for line in result.strip().splitlines() if line.strip() or True]
+        lines = result.strip().splitlines()
         pr_title = lines[0].strip() if lines else ""
         pr_body = "\n".join(lines[1:]).strip() if len(lines) > 1 else ""
         pr_title, pr_body = validate_pr_draft(pr_title, pr_body)
@@ -128,4 +128,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

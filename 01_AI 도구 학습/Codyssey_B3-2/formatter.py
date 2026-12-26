@@ -101,17 +101,26 @@ def validate_pr_draft(title, body):
         title = title[:80]
 
     required_sections = ["## Why", "## What", "## How to Test"]
-    for idx, section in enumerate(required_sections):
+    present_positions = [body.index(sec) for sec in required_sections if sec in body]
+    if present_positions != sorted(present_positions):
+        print(
+            "[WARN] PR 본문의 섹션 순서가 올바르지 않습니다 "
+            "(권장 순서: ## Why → ## What → ## How to Test)."
+        )
+
+    for section in required_sections:
         if section not in body:
             print(f"[WARN] PR 본문에 '{section}' 섹션이 누락되었습니다.")
             continue
 
-        start = body.index(section) + len(section)
-        end = len(body)
-        for next_sec in required_sections[idx + 1 :]:
-            if next_sec in body:
-                end = body.index(next_sec)
-                break
+        sec_pos = body.index(section)
+        start = sec_pos + len(section)
+        next_positions = [
+            body.index(other)
+            for other in required_sections
+            if other != section and other in body and body.index(other) > sec_pos
+        ]
+        end = min(next_positions) if next_positions else len(body)
         section_content = body[start:end]
         if not re.search(r"^\s*[-*]\s+", section_content, re.MULTILINE):
             print(f"[WARN] '{section}' 섹션에 불릿(-) 항목이 누락되었습니다.")
