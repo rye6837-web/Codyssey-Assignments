@@ -82,7 +82,7 @@ Git 변경 사항이 있는 프로젝트 루트에서 실행합니다.
 | 옵션 | 기본값 | 설명 |
 | --- | --- | --- |
 | `command` | (필수) | `commit` 또는 `pr` |
-| `--model` | `gemini-3.8-flash` | 사용할 Gemini 모델명 (혼잡 시 `gemini-3.5-flash-lite` 권장) |
+| `--model` | `gemini-3.5-flash-lite` | 사용할 Gemini 모델명 (`gemini-3.8-flash`, `gemini-4-hydrogen` 등으로 변경 가능) |
 | `--temperature` | `0.7` | 생성 다양성 조절 (`0.0`~`1.0`, 낮을수록 일관·간결) |
 | `--max-output-tokens` (`--max-tokens`) | `commit`: `500`, `pr`: `1000` | AI 최대 출력 토큰 수 |
 | `--safe-mode` | `False` | 민감정보 마스킹 및 diff 전송량 제한 활성화 |
@@ -189,4 +189,4 @@ feat: AI 기반 커밋 메시지 및 PR 초안 자동 생성 CLI 도구 구현
 - **민감정보 보호**: `.env` 파일이나 키가 포함된 설정 파일은 `.gitignore`에 반드시 등록하고, 민감정보가 섞였을 가능성이 있으면 `--safe-mode`를 활성화해 실행하세요.
 - **비용 및 호출 제한**: `commit` / `pr` 명령은 1회 실행당 AI API를 **단 1회**만 호출하며 로그에 호출 횟수를 표시합니다. 길이·형식 규칙은 재생성 대신 후처리(`formatter.py`)로 처리해 불필요한 추가 호출을 방지합니다.
 - **사용자 검토 필수**: AI가 생성한 커밋 메시지와 PR 본문은 **초안(Draft)**입니다. 이 도구는 `git push`나 GitHub PR 자동 생성을 수행하지 않으므로, 출력 내용을 직접 검토·수정한 뒤 적용하세요.
-- **일시적 혼잡(`503 UNAVAILABLE`) 대응**: 기본 모델(`gemini-3.8-flash`)이 일시적으로 혼잡할 경우 `--model gemini-3.5-flash-lite` 옵션으로 즉시 전환해 사용할 수 있습니다.
+- **일시적 혼잡(`503 UNAVAILABLE`) 대응**: 기본 모델은 응답 속도와 안정성이 높은 `gemini-3.5-flash-lite`로 설정되어 있으며, 필요 시 `--model` 옵션으로 다른 Gemini 모델로 즉시 전환할 수 있습니다.
