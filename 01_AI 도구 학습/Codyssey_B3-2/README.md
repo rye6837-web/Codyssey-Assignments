@@ -67,8 +67,9 @@ Git 변경 사항이 있는 프로젝트 루트에서 실행합니다.
 # PR 제목 + 본문(Why / What / How to Test) 초안 생성
 .venv/bin/python main.py pr
 
-# 모델·파라미터 지정 실행
-.venv/bin/python main.py commit --model gemini-3.5-flash-lite --temperature 0.3 --max-output-tokens 300
+# 파라미터·모델 지정 실행
+.venv/bin/python main.py commit --temperature 0.3 --max-output-tokens 300
+.venv/bin/python main.py commit --model gemini-4-hydrogen
 
 # Safe-Mode 실행 (민감정보 마스킹 + 파일/줄 수 전송 제한)
 .venv/bin/python main.py commit --safe-mode --max-files 5 --max-lines 150
